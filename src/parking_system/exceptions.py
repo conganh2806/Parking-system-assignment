@@ -28,3 +28,6 @@ class CarNotFoundError(ParkingError):
 class InsufficientPaymentError(ParkingError):
     """Raised when the payment is less than the amount due."""
 
+class InvalidAmountError(ParkingError):
+    """Raised when a payment amount is not a valid money value."""
+

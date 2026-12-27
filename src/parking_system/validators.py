@@ -1,7 +1,9 @@
 from datetime import datetime
+from decimal import Decimal
 import re
 
 from parking_system.exceptions import (
+    InvalidAmountError,
     InvalidCarIdentityError,
     InvalidDateTimeFormatError,
     InvalidFrequentNumberError,
@@ -9,6 +11,7 @@ from parking_system.exceptions import (
 CAR_IDENTITY_PATTERN = r"[0-9]{2}[A-Z]-[0-9]{5}"
 FREQUENT_NUMBER_PATTERN = r"[0-9]{5}"
 CHECK_DIGIT_WEIGHTS = (5, 4, 3, 2)
+AMOUNT_PATTERN = r"[0-9]+(\.[0-9]{1,2})?"
 DATETIME_FORMAT = "%Y-%m-%d %H:%M"
 
 def validate_car_identity(text: str) -> str:
@@ -43,4 +46,8 @@ def parse_datetime(text: str) -> datetime:
         ) from error
 
 
-    
+def parse_amount(text: str) -> Decimal:
+    if not re.fullmatch(AMOUNT_PATTERN, text):
+        raise InvalidAmountError("Payment must be a number like 50 or 50.46.")
+
+    return Decimal(text)
