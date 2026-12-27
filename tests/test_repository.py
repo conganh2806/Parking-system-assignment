@@ -1,6 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
 
+import pytest
+
+from parking_system.exceptions import StorageError
 from parking_system.models import CarAccount, CompletedStay, ParkingSession
 from parking_system.repository import JsonRepository
 
@@ -39,3 +42,21 @@ def test_given_two_cars_when_saved_then_keep_both(tmp_path):
 
     assert repository.get("50A-12345") == CarAccount("50A-12345")
     assert repository.get("59C-12345") == CarAccount("59C-12345")
+
+
+def test_given_corrupted_file_when_get_then_raise_storage_error(tmp_path):
+    path = tmp_path / "parking.json"
+    path.write_text("{ not valid json", encoding="utf-8")
+
+    with pytest.raises(StorageError):
+        JsonRepository(path).get("50A-12345")
+
+
+def test_given_corrupted_file_when_save_then_keep_file_unchanged(tmp_path):
+    path = tmp_path / "parking.json"
+    path.write_text("{ not valid json", encoding="utf-8")
+
+    with pytest.raises(StorageError):
+        JsonRepository(path).save(CarAccount("50A-12345"))
+
+    assert path.read_text(encoding="utf-8") == "{ not valid json"
