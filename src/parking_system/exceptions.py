@@ -15,3 +15,16 @@ class InvalidFrequentNumberError(ParkingError):
 
 class InvalidDateTimeFormatError(ParkingError):
     """Raised when the date time format is not valid."""
+    
+class StorageError(ParkingError):
+    """Raised when the data file cannot be read."""
+    
+class CarAlreadyParkedError(ParkingError):
+    """Raised when parking a car that has not been picked up yet."""
+    
+class CarNotFoundError(ParkingError):
+    """Raised when there is no matching record for the car."""
+    
+class InsufficientPaymentError(ParkingError):
+    """Raised when the payment is less than the amount due."""
+

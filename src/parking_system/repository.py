@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
+from parking_system.exceptions import StorageError
 from parking_system.models import CarAccount, CompletedStay, ParkingSession
 
 
@@ -57,9 +58,19 @@ class JsonRepository:
     def save(self, account: CarAccount) -> None:
         accounts = self._load_all()
         accounts[account.car_identity] = account_to_dict(account)
-        self._path.write_text(json.dumps(accounts, indent=2), encoding="utf-8")
+
+        # Write a temporary file first, so a crash cannot leave a half-written data file.
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = self._path.with_suffix(".tmp")
+        temporary_path.write_text(json.dumps(accounts, indent=2), encoding="utf-8")
+        temporary_path.replace(self._path)
 
     def _load_all(self) -> dict:
         if not self._path.exists():
             return {}
-        return json.loads(self._path.read_text(encoding="utf-8"))
+
+        try:
+            return json.loads(self._path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            raise StorageError(f"Data file {self._path} is corrupted.") from error
+        
